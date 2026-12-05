@@ -2476,6 +2476,18 @@ textarea:focus {
   animation: dedicateGlow 5.5s ease-in-out infinite;
 }
 
+/* 祝福语：名字下方单独一段，不参与 To: 行的 flex 排版 */
+.dedication__message {
+  margin-top: 10px;
+  max-width: 360px;
+  font-family: var(--serif-zh);
+  font-size: 17px;
+  line-height: 1.75;
+  letter-spacing: 0.04em;
+  color: rgba(236, 220, 190, 0.86);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
 @keyframes dedicateGlow {
   0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 214, 140, 0.28)); }
   50% { filter: drop-shadow(0 0 15px rgba(255, 214, 140, 0.55)); }
