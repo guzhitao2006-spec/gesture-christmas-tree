@@ -212,7 +212,7 @@ bus.on("ui:toast", ({ msg, dur }) => showToast(msg, dur));
    一·五、题字（To: xxx）—— 编辑 / 自适应字号 / 本地保存
    ============================================================ */
 const DEDICATION_KEY = "xmas-dedication-v1";
-let dedicationText = "亲爱的";
+let dedicationText = "亲爱的王梦莹";
 
 // 依据字数与中文占比计算合适的字号，保证长文本不会撑破容器或遮挡圣诞树
 function fitName(el, text) {
@@ -288,8 +288,8 @@ window.addEventListener("resize", () => {
 
 // 初始化：读取本地保存的题字
 (() => {
-  let saved = "亲爱的";
-  try { saved = localStorage.getItem(DEDICATION_KEY) ?? "亲爱的"; } catch (e) { /* 忽略 */ }
+  let saved = "亲爱的王梦莹";
+  try { saved = localStorage.getItem(DEDICATION_KEY) ?? "亲爱的王梦莹"; } catch (e) { /* 忽略 */ }
   applyDedication(saved);
 })();
 
@@ -1084,12 +1084,34 @@ let localPhotosLoaded = false;
 async function loadLocalPhotos() {
   if (localPhotosLoaded) return;
   localPhotosLoaded = true;
+  let list = [];
+  // 静态清单（photos/manifest.json）：线上和本地都优先用这个
+  try {
+    const res2 = await fetch("./photos/manifest.json");
+    if (res2.ok) {
+      const arr = await res2.json();
+      list = (Array.isArray(arr) ? arr : []).map((item) => {
+        if (typeof item === "string") {
+          return { url: "./photos/" + encodeURIComponent(item), name: item.replace(/\.[^.]+$/, "") };
+        }
+        return item;
+      });
+    }
+  } catch (e) { /* 没有静态清单 */ }
+  // 本地服务：扫描项目根目录图片（补充，排除预览图）
   try {
     const res = await fetch("./api/photos");
-    if (!res.ok) return;
-    const data = await res.json();
-    const list = Array.isArray(data.photos) ? data.photos : [];
-    if (!list.length) return;
+    if (res.ok) {
+      const data = await res.json();
+      const extra = (Array.isArray(data.photos) ? data.photos : []).filter(
+        (p) => p && p.url && !/\/preview\.png$/i.test(p.url)
+      );
+      const seen = new Set(list.map((x) => x.url));
+      for (const p of extra) if (!seen.has(p.url)) { list.push(p); seen.add(p.url); }
+    }
+  } catch (e) { /* 静态托管环境下没有这个接口 */ }
+  if (!list.length) return;
+  try {
     const existing = new Set(photos.map(p => p.src));
     let added = 0;
     for (const item of list) {
