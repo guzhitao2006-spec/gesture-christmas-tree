@@ -1092,7 +1092,7 @@ async function loadLocalPhotos() {
       const arr = await res2.json();
       list = (Array.isArray(arr) ? arr : []).map((item) => {
         if (typeof item === "string") {
-          return { url: "./photos/" + encodeURIComponent(item), name: item.replace(/\.[^.]+$/, "") };
+          return { url: "./photos/" + encodeURIComponent(item) + "?v=3", name: item.replace(/\.[^.]+$/, "") };
         }
         return item;
       });
